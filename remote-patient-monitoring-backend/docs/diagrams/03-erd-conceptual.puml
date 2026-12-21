@@ -1,0 +1,31 @@
+@startuml
+hide empty members
+left to right direction
+
+entity "Пользователь" as User
+entity "Связь с пациентом" as Relation
+entity "Диагноз" as Diagnosis
+entity "Метрика" as Metric
+entity "Запись дневника" as Entry
+entity "Значение метрики" as Value
+entity "Расписание" as Schedule
+entity "Уведомление" as Notification
+entity "Чат" as Chat
+entity "Сообщение" as Message
+
+User ||--o{ Relation
+User ||--o{ Relation : врач или опекун
+User }o--o{ Diagnosis : назначения пациенту
+Diagnosis }o--o{ Metric : поля дневника
+User ||--o{ Entry : пациент
+Entry ||--o{ Value : содержит
+Metric ||--o{ Value : описывает
+
+User ||--o{ Schedule : пациент
+Schedule |o--o{ Notification : порождает
+Entry |o--o{ Notification : отклик
+
+User }o--o{ Chat : участники
+Chat ||--o{ Message : содержит
+User ||--o{ Message : отправитель
+@enduml

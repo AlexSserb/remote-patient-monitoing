@@ -1,0 +1,782 @@
+[
+  {
+    "model": "users.user",
+    "pk": 1,
+    "fields": {
+      "password": "pbkdf2_sha256$1200000$u7pDGCp89nXV8mdgd9jZIp$Mw7unSbu6KfJvl6dNlPYEcNI2sFAh4RJCn6bLaJVCcw=",
+      "last_login": null,
+      "is_superuser": true,
+      "email": "doctor1@example.test",
+      "first_name": "Врач",
+      "last_name": "Демо 1",
+      "role": "doctor",
+      "is_active": true,
+      "is_staff": true,
+      "date_joined": "2026-04-09T13:38:22.267Z",
+      "timezone": "Europe/Moscow",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 2,
+    "fields": {
+      "password": "pbkdf2_sha256$1200000$u7pDGCp89nXV8mdgd9jZIp$Mw7unSbu6KfJvl6dNlPYEcNI2sFAh4RJCn6bLaJVCcw=",
+      "last_login": null,
+      "is_superuser": true,
+      "email": "doctor2@example.test",
+      "first_name": "Врач",
+      "last_name": "Демо 2",
+      "role": "doctor",
+      "is_active": true,
+      "is_staff": true,
+      "date_joined": "2026-02-10T09:00:00.000Z",
+      "timezone": "Europe/Moscow",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 3,
+    "fields": {
+      "password": "pbkdf2_sha256$1200000$u7pDGCp89nXV8mdgd9jZIp$Mw7unSbu6KfJvl6dNlPYEcNI2sFAh4RJCn6bLaJVCcw=",
+      "last_login": null,
+      "is_superuser": false,
+      "email": "caregiver3@example.test",
+      "first_name": "Опекун",
+      "last_name": "Демо 3",
+      "role": "caregiver",
+      "is_active": true,
+      "is_staff": false,
+      "date_joined": "2026-02-15T10:30:00.000Z",
+      "timezone": "Europe/Moscow",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 4,
+    "fields": {
+      "password": "pbkdf2_sha256$1200000$u7pDGCp89nXV8mdgd9jZIp$Mw7unSbu6KfJvl6dNlPYEcNI2sFAh4RJCn6bLaJVCcw=",
+      "last_login": null,
+      "is_superuser": false,
+      "email": "caregiver4@example.test",
+      "first_name": "Опекун",
+      "last_name": "Демо 4",
+      "role": "caregiver",
+      "is_active": true,
+      "is_staff": false,
+      "date_joined": "2026-02-20T11:00:00.000Z",
+      "timezone": "Europe/Moscow",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 5,
+    "fields": {
+      "password": "pbkdf2_sha256$1200000$u7pDGCp89nXV8mdgd9jZIp$Mw7unSbu6KfJvl6dNlPYEcNI2sFAh4RJCn6bLaJVCcw=",
+      "last_login": null,
+      "is_superuser": false,
+      "email": "patient5@example.test",
+      "first_name": "Пациент",
+      "last_name": "Демо 5",
+      "role": "patient",
+      "is_active": true,
+      "is_staff": false,
+      "date_joined": "2026-01-05T08:00:00.000Z",
+      "timezone": "Europe/Moscow",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 6,
+    "fields": {
+      "password": "pbkdf2_sha256$1200000$u7pDGCp89nXV8mdgd9jZIp$Mw7unSbu6KfJvl6dNlPYEcNI2sFAh4RJCn6bLaJVCcw=",
+      "last_login": null,
+      "is_superuser": false,
+      "email": "patient6@example.test",
+      "first_name": "Пациент",
+      "last_name": "Демо 6",
+      "role": "patient",
+      "is_active": true,
+      "is_staff": false,
+      "date_joined": "2026-01-12T09:15:00.000Z",
+      "timezone": "Europe/Moscow",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 7,
+    "fields": {
+      "password": "pbkdf2_sha256$1200000$u7pDGCp89nXV8mdgd9jZIp$Mw7unSbu6KfJvl6dNlPYEcNI2sFAh4RJCn6bLaJVCcw=",
+      "last_login": null,
+      "is_superuser": false,
+      "email": "patient7@example.test",
+      "first_name": "Пациент",
+      "last_name": "Демо 7",
+      "role": "patient",
+      "is_active": true,
+      "is_staff": false,
+      "date_joined": "2026-01-18T10:00:00.000Z",
+      "timezone": "Europe/Moscow",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 8,
+    "fields": {
+      "password": "pbkdf2_sha256$1200000$u7pDGCp89nXV8mdgd9jZIp$Mw7unSbu6KfJvl6dNlPYEcNI2sFAh4RJCn6bLaJVCcw=",
+      "last_login": null,
+      "is_superuser": false,
+      "email": "patient8@example.test",
+      "first_name": "Пациент",
+      "last_name": "Демо 8",
+      "role": "patient",
+      "is_active": true,
+      "is_staff": false,
+      "date_joined": "2026-01-25T14:30:00.000Z",
+      "timezone": "Europe/Moscow",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 9,
+    "fields": {
+      "password": "pbkdf2_sha256$1200000$u7pDGCp89nXV8mdgd9jZIp$Mw7unSbu6KfJvl6dNlPYEcNI2sFAh4RJCn6bLaJVCcw=",
+      "last_login": null,
+      "is_superuser": false,
+      "email": "patient9@example.test",
+      "first_name": "Пациент",
+      "last_name": "Демо 9",
+      "role": "patient",
+      "is_active": true,
+      "is_staff": false,
+      "date_joined": "2026-02-01T08:45:00.000Z",
+      "timezone": "Europe/Moscow",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 10,
+    "fields": {
+      "password": "pbkdf2_sha256$1200000$u7pDGCp89nXV8mdgd9jZIp$Mw7unSbu6KfJvl6dNlPYEcNI2sFAh4RJCn6bLaJVCcw=",
+      "last_login": null,
+      "is_superuser": false,
+      "email": "patient10@example.test",
+      "first_name": "Пациент",
+      "last_name": "Демо 10",
+      "role": "patient",
+      "is_active": true,
+      "is_staff": false,
+      "date_joined": "2026-02-03T11:20:00.000Z",
+      "timezone": "Europe/Moscow",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 11,
+    "fields": {
+      "password": "pbkdf2_sha256$1200000$u7pDGCp89nXV8mdgd9jZIp$Mw7unSbu6KfJvl6dNlPYEcNI2sFAh4RJCn6bLaJVCcw=",
+      "last_login": null,
+      "is_superuser": false,
+      "email": "patient11@example.test",
+      "first_name": "Пациент",
+      "last_name": "Демо 11",
+      "role": "patient",
+      "is_active": true,
+      "is_staff": false,
+      "date_joined": "2026-02-07T13:00:00.000Z",
+      "timezone": "Europe/Moscow",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 12,
+    "fields": {
+      "password": "pbkdf2_sha256$1200000$u7pDGCp89nXV8mdgd9jZIp$Mw7unSbu6KfJvl6dNlPYEcNI2sFAh4RJCn6bLaJVCcw=",
+      "last_login": null,
+      "is_superuser": false,
+      "email": "patient12@example.test",
+      "first_name": "Пациент",
+      "last_name": "Демо 12",
+      "role": "patient",
+      "is_active": true,
+      "is_staff": false,
+      "date_joined": "2026-02-14T16:00:00.000Z",
+      "timezone": "Europe/Moscow",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "users.caregiverpatient",
+    "pk": 1,
+    "fields": {
+      "caregiver": 3,
+      "patient": 5,
+      "assigned_at": "2026-03-05T10:00:00.000Z"
+    }
+  },
+  {
+    "model": "users.caregiverpatient",
+    "pk": 2,
+    "fields": {
+      "caregiver": 3,
+      "patient": 7,
+      "assigned_at": "2026-03-05T10:00:00.000Z"
+    }
+  },
+  {
+    "model": "users.caregiverpatient",
+    "pk": 3,
+    "fields": {
+      "caregiver": 3,
+      "patient": 9,
+      "assigned_at": "2026-03-06T10:00:00.000Z"
+    }
+  },
+  {
+    "model": "users.caregiverpatient",
+    "pk": 4,
+    "fields": {
+      "caregiver": 4,
+      "patient": 6,
+      "assigned_at": "2026-03-08T10:00:00.000Z"
+    }
+  },
+  {
+    "model": "users.caregiverpatient",
+    "pk": 5,
+    "fields": {
+      "caregiver": 4,
+      "patient": 8,
+      "assigned_at": "2026-03-08T10:00:00.000Z"
+    }
+  },
+  {
+    "model": "users.caregiverpatient",
+    "pk": 6,
+    "fields": {
+      "caregiver": 4,
+      "patient": 10,
+      "assigned_at": "2026-03-09T10:00:00.000Z"
+    }
+  },
+  {
+    "model": "users.doctorpatient",
+    "pk": 1,
+    "fields": {
+      "doctor": 1,
+      "patient": 5,
+      "assigned_at": "2026-02-20T10:00:00.000Z"
+    }
+  },
+  {
+    "model": "users.doctorpatient",
+    "pk": 2,
+    "fields": {
+      "doctor": 1,
+      "patient": 6,
+      "assigned_at": "2026-02-20T10:00:00.000Z"
+    }
+  },
+  {
+    "model": "users.doctorpatient",
+    "pk": 3,
+    "fields": {
+      "doctor": 1,
+      "patient": 7,
+      "assigned_at": "2026-02-21T10:00:00.000Z"
+    }
+  },
+  {
+    "model": "users.doctorpatient",
+    "pk": 4,
+    "fields": {
+      "doctor": 1,
+      "patient": 8,
+      "assigned_at": "2026-02-21T10:00:00.000Z"
+    }
+  },
+  {
+    "model": "users.doctorpatient",
+    "pk": 5,
+    "fields": {
+      "doctor": 1,
+      "patient": 9,
+      "assigned_at": "2026-02-22T10:00:00.000Z"
+    }
+  },
+  {
+    "model": "users.doctorpatient",
+    "pk": 6,
+    "fields": {
+      "doctor": 2,
+      "patient": 7,
+      "assigned_at": "2026-03-01T10:00:00.000Z"
+    }
+  },
+  {
+    "model": "users.doctorpatient",
+    "pk": 7,
+    "fields": {
+      "doctor": 2,
+      "patient": 8,
+      "assigned_at": "2026-03-01T10:00:00.000Z"
+    }
+  },
+  {
+    "model": "users.doctorpatient",
+    "pk": 8,
+    "fields": {
+      "doctor": 2,
+      "patient": 10,
+      "assigned_at": "2026-03-02T10:00:00.000Z"
+    }
+  },
+  {
+    "model": "users.doctorpatient",
+    "pk": 9,
+    "fields": {
+      "doctor": 2,
+      "patient": 11,
+      "assigned_at": "2026-03-02T10:00:00.000Z"
+    }
+  },
+  {
+    "model": "diagnoses.diagnosis",
+    "pk": 1,
+    "fields": {
+      "name": "Сахарный диабет 2 типа",
+      "code": "E11",
+      "description": "Инсулиннезависимый сахарный диабет. Характеризуется инсулинорезистентностью и относительной недостаточностью инсулина."
+    }
+  },
+  {
+    "model": "diagnoses.diagnosis",
+    "pk": 2,
+    "fields": {
+      "name": "Сахарный диабет 1 типа",
+      "code": "E10",
+      "description": "Инсулинозависимый сахарный диабет. Аутоиммунное разрушение бета-клеток поджелудочной железы с абсолютным дефицитом инсулина."
+    }
+  },
+  {
+    "model": "diagnoses.diagnosis",
+    "pk": 3,
+    "fields": {
+      "name": "Диффузный токсический зоб",
+      "code": "E05.0",
+      "description": "Болезнь Грейвса. Аутоиммунный гипертиреоз с диффузным увеличением щитовидной железы."
+    }
+  },
+  {
+    "model": "diagnoses.diagnosis",
+    "pk": 4,
+    "fields": {
+      "name": "Гипотиреоз неуточнённый",
+      "code": "E03.9",
+      "description": "Снижение функции щитовидной железы с недостаточной выработкой тиреоидных гормонов."
+    }
+  },
+  {
+    "model": "diagnoses.metric",
+    "pk": 1,
+    "fields": {
+      "name": "Глюкоза крови",
+      "code": "BG",
+      "unit": "ммоль/л",
+      "type": "number"
+    }
+  },
+  {
+    "model": "diagnoses.metric",
+    "pk": 2,
+    "fields": {
+      "name": "Гликированный гемоглобин",
+      "code": "HBA1C",
+      "unit": "%",
+      "type": "number"
+    }
+  },
+  {
+    "model": "diagnoses.metric",
+    "pk": 3,
+    "fields": {
+      "name": "Систолическое давление",
+      "code": "BP_SYS",
+      "unit": "мм рт. ст.",
+      "type": "number"
+    }
+  },
+  {
+    "model": "diagnoses.metric",
+    "pk": 4,
+    "fields": {
+      "name": "Диастолическое давление",
+      "code": "BP_DIA",
+      "unit": "мм рт. ст.",
+      "type": "number"
+    }
+  },
+  {
+    "model": "diagnoses.metric",
+    "pk": 5,
+    "fields": {
+      "name": "Масса тела",
+      "code": "WEIGHT",
+      "unit": "кг",
+      "type": "number"
+    }
+  },
+  {
+    "model": "diagnoses.metric",
+    "pk": 6,
+    "fields": {
+      "name": "Пульс",
+      "code": "PULSE",
+      "unit": "уд/мин",
+      "type": "number"
+    }
+  },
+  {
+    "model": "diagnoses.metric",
+    "pk": 7,
+    "fields": {
+      "name": "Тиреотропный гормон",
+      "code": "TSH",
+      "unit": "мМЕ/л",
+      "type": "number"
+    }
+  },
+  {
+    "model": "diagnoses.metric",
+    "pk": 8,
+    "fields": {
+      "name": "Свободный Т4",
+      "code": "T4F",
+      "unit": "пмоль/л",
+      "type": "number"
+    }
+  },
+  {
+    "model": "diagnoses.diagnosismetric",
+    "pk": 1,
+    "fields": {
+      "diagnosis": 1,
+      "metric": 1,
+      "is_required": true,
+      "min_value": 3.9,
+      "max_value": 10.0
+    }
+  },
+  {
+    "model": "diagnoses.diagnosismetric",
+    "pk": 2,
+    "fields": {
+      "diagnosis": 1,
+      "metric": 2,
+      "is_required": true,
+      "min_value": null,
+      "max_value": 7.5
+    }
+  },
+  {
+    "model": "diagnoses.diagnosismetric",
+    "pk": 3,
+    "fields": {
+      "diagnosis": 1,
+      "metric": 3,
+      "is_required": false,
+      "min_value": 90.0,
+      "max_value": 130.0
+    }
+  },
+  {
+    "model": "diagnoses.diagnosismetric",
+    "pk": 4,
+    "fields": {
+      "diagnosis": 1,
+      "metric": 4,
+      "is_required": false,
+      "min_value": 60.0,
+      "max_value": 85.0
+    }
+  },
+  {
+    "model": "diagnoses.diagnosismetric",
+    "pk": 5,
+    "fields": {
+      "diagnosis": 1,
+      "metric": 5,
+      "is_required": false,
+      "min_value": null,
+      "max_value": null
+    }
+  },
+  {
+    "model": "diagnoses.diagnosismetric",
+    "pk": 6,
+    "fields": {
+      "diagnosis": 2,
+      "metric": 1,
+      "is_required": true,
+      "min_value": 3.9,
+      "max_value": 10.0
+    }
+  },
+  {
+    "model": "diagnoses.diagnosismetric",
+    "pk": 7,
+    "fields": {
+      "diagnosis": 2,
+      "metric": 2,
+      "is_required": true,
+      "min_value": null,
+      "max_value": 7.0
+    }
+  },
+  {
+    "model": "diagnoses.diagnosismetric",
+    "pk": 8,
+    "fields": {
+      "diagnosis": 2,
+      "metric": 3,
+      "is_required": false,
+      "min_value": 90.0,
+      "max_value": 130.0
+    }
+  },
+  {
+    "model": "diagnoses.diagnosismetric",
+    "pk": 9,
+    "fields": {
+      "diagnosis": 2,
+      "metric": 4,
+      "is_required": false,
+      "min_value": 60.0,
+      "max_value": 85.0
+    }
+  },
+  {
+    "model": "diagnoses.diagnosismetric",
+    "pk": 10,
+    "fields": {
+      "diagnosis": 2,
+      "metric": 5,
+      "is_required": false,
+      "min_value": null,
+      "max_value": null
+    }
+  },
+  {
+    "model": "diagnoses.diagnosismetric",
+    "pk": 11,
+    "fields": {
+      "diagnosis": 3,
+      "metric": 6,
+      "is_required": true,
+      "min_value": 60.0,
+      "max_value": 90.0
+    }
+  },
+  {
+    "model": "diagnoses.diagnosismetric",
+    "pk": 12,
+    "fields": {
+      "diagnosis": 3,
+      "metric": 7,
+      "is_required": true,
+      "min_value": 0.1,
+      "max_value": 0.4
+    }
+  },
+  {
+    "model": "diagnoses.diagnosismetric",
+    "pk": 13,
+    "fields": {
+      "diagnosis": 3,
+      "metric": 8,
+      "is_required": true,
+      "min_value": 12.0,
+      "max_value": 22.0
+    }
+  },
+  {
+    "model": "diagnoses.diagnosismetric",
+    "pk": 14,
+    "fields": {
+      "diagnosis": 3,
+      "metric": 5,
+      "is_required": false,
+      "min_value": null,
+      "max_value": null
+    }
+  },
+  {
+    "model": "diagnoses.diagnosismetric",
+    "pk": 15,
+    "fields": {
+      "diagnosis": 4,
+      "metric": 7,
+      "is_required": true,
+      "min_value": 0.4,
+      "max_value": 4.0
+    }
+  },
+  {
+    "model": "diagnoses.diagnosismetric",
+    "pk": 16,
+    "fields": {
+      "diagnosis": 4,
+      "metric": 8,
+      "is_required": true,
+      "min_value": 12.0,
+      "max_value": 22.0
+    }
+  },
+  {
+    "model": "diagnoses.diagnosismetric",
+    "pk": 17,
+    "fields": {
+      "diagnosis": 4,
+      "metric": 5,
+      "is_required": false,
+      "min_value": null,
+      "max_value": null
+    }
+  },
+  {
+    "model": "diagnoses.patientdiagnosis",
+    "pk": 1,
+    "fields": {
+      "patient": 5,
+      "diagnosis": 1,
+      "assigned_by": 1,
+      "created_at": "2026-02-01T09:00:00.000Z"
+    }
+  },
+  {
+    "model": "diagnoses.patientdiagnosis",
+    "pk": 2,
+    "fields": {
+      "patient": 5,
+      "diagnosis": 4,
+      "assigned_by": 1,
+      "created_at": "2026-02-01T09:10:00.000Z"
+    }
+  },
+  {
+    "model": "diagnoses.patientdiagnosis",
+    "pk": 3,
+    "fields": {
+      "patient": 6,
+      "diagnosis": 1,
+      "assigned_by": 1,
+      "created_at": "2026-02-10T10:00:00.000Z"
+    }
+  },
+  {
+    "model": "diagnoses.patientdiagnosis",
+    "pk": 4,
+    "fields": {
+      "patient": 7,
+      "diagnosis": 2,
+      "assigned_by": 2,
+      "created_at": "2026-02-15T11:00:00.000Z"
+    }
+  },
+  {
+    "model": "diagnoses.patientdiagnosis",
+    "pk": 5,
+    "fields": {
+      "patient": 8,
+      "diagnosis": 2,
+      "assigned_by": 1,
+      "created_at": "2026-02-20T12:00:00.000Z"
+    }
+  },
+  {
+    "model": "diagnoses.patientdiagnosis",
+    "pk": 6,
+    "fields": {
+      "patient": 9,
+      "diagnosis": 3,
+      "assigned_by": 2,
+      "created_at": "2026-03-01T09:30:00.000Z"
+    }
+  },
+  {
+    "model": "diagnoses.patientdiagnosis",
+    "pk": 7,
+    "fields": {
+      "patient": 10,
+      "diagnosis": 4,
+      "assigned_by": 1,
+      "created_at": "2026-03-05T14:00:00.000Z"
+    }
+  },
+  {
+    "model": "diagnoses.patientdiagnosis",
+    "pk": 8,
+    "fields": {
+      "patient": 11,
+      "diagnosis": 1,
+      "assigned_by": 2,
+      "created_at": "2026-03-10T10:00:00.000Z"
+    }
+  },
+  {
+    "model": "diagnoses.patientdiagnosis",
+    "pk": 9,
+    "fields": {
+      "patient": 12,
+      "diagnosis": 3,
+      "assigned_by": 2,
+      "created_at": "2026-03-15T11:00:00.000Z"
+    }
+  },
+  {
+    "model": "notifications.notificationschedule",
+    "pk": 1,
+    "fields": {
+      "recipient": 5,
+      "patient": 5,
+      "days_of_week": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "times": [
+        "12:00"
+      ],
+      "is_enabled": true,
+      "strategy": "discounted_ucb",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  }
+]

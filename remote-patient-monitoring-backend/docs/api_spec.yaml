@@ -1,0 +1,3051 @@
+openapi: 3.0.3
+info:
+  title: Remote Patient Monitoring API
+  version: 1.0.0
+  description: API для системы дистанционного мониторинга пациентов с эндокринными
+    заболеваниями.
+paths:
+  /api/chats/:
+    get:
+      operationId: chatsList
+      description: |-
+        Возвращает плоский список чатов — только для пациентов.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 со списком чатов пациента.
+      summary: Список чатов пациента
+      tags:
+      - chats
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ChatItem'
+          description: ''
+        '403':
+          description: Доступ запрещён — только для пациентов
+  /api/chats/{chatId}/messages/:
+    get:
+      operationId: chatsMessagesRetrieve
+      description: |-
+        Возвращает страницу из 100 сообщений чата в порядке убывания id.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+            chat_id: Идентификатор чата.
+
+        Returns:
+            HTTP 200 со страницей сообщений и признаком доступности более ранних сообщений.
+
+        Raises:
+            ValidationError: Получены некорректные данные или нарушены правила операции.
+      summary: Список сообщений чата
+      parameters:
+      - in: query
+        name: before_id
+        schema:
+          type: integer
+        description: Загрузить сообщения старее указанного id (для скроллинга вверх)
+      - in: path
+        name: chatId
+        schema:
+          type: integer
+        required: true
+      tags:
+      - chats
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessagePage'
+          description: ''
+        '403':
+          description: Пользователь не является участником чата
+        '404':
+          description: Чат не найден
+  /api/chats/{chatId}/messages/{messageId}/:
+    delete:
+      operationId: chatsMessagesDestroy
+      description: |-
+        Помечает сообщение удалённым — только отправитель может удалить своё сообщение.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+            chat_id: Идентификатор чата.
+            message_id: Идентификатор сообщения.
+
+        Returns:
+            HTTP 204 после удаления сообщения.
+      summary: Удаление сообщения
+      parameters:
+      - in: path
+        name: chatId
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: messageId
+        schema:
+          type: integer
+        required: true
+      tags:
+      - chats
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Сообщение удалено
+        '403':
+          description: Нельзя удалить чужое сообщение или нет доступа к чату
+        '404':
+          description: Сообщение не найдено
+  /api/chats/{chatId}/messages/{messageId}/edit/:
+    patch:
+      operationId: chatsMessagesEditPartialUpdate
+      description: |-
+        Обновляет текст сообщения — только отправитель может редактировать своё сообщение.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+            chat_id: Идентификатор чата.
+            message_id: Идентификатор сообщения.
+
+        Returns:
+            HTTP 200 с изменённым сообщением.
+
+        Raises:
+            ValidationError: Получены некорректные данные или нарушены правила операции.
+      summary: Редактирование сообщения
+      parameters:
+      - in: path
+        name: chatId
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: messageId
+        schema:
+          type: integer
+        required: true
+      tags:
+      - chats
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+              required:
+              - content
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+          description: ''
+        '403':
+          description: Нельзя редактировать чужое сообщение или нет доступа к чату
+        '404':
+          description: Сообщение не найдено или удалено
+  /api/chats/caregiver-groups/:
+    get:
+      operationId: chatsCaregiverGroupsList
+      description: |-
+        Возвращает группы чатов по пациентам — только для опекунов.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 с чатами, сгруппированными по пациентам опекуна.
+      summary: Группы чатов опекуна
+      tags:
+      - chats
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CaregiverChatGroup'
+          description: ''
+        '403':
+          description: Доступ запрещён — только для опекунов
+  /api/chats/doctor-groups/:
+    get:
+      operationId: chatsDoctorGroupsList
+      description: |-
+        Возвращает группы чатов по пациентам — только для докторов.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 с чатами, сгруппированными по пациентам врача.
+      summary: Группы чатов доктора
+      tags:
+      - chats
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DoctorChatGroup'
+          description: ''
+        '403':
+          description: Доступ запрещён — только для докторов
+  /api/diagnoses/:
+    get:
+      operationId: diagnosesList
+      description: |-
+        Возвращает все диагнозы системы для использования в фильтрах.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 со списком диагнозов.
+      summary: Список диагнозов
+      tags:
+      - diagnoses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DiagnosisShort'
+          description: ''
+        '403':
+          description: Доступ запрещён — только для докторов и опекунов
+  /api/diagnoses/analytics/:
+    get:
+      operationId: diagnosesAnalyticsRetrieve
+      description: |-
+        Возвращает точки по времени замера или создания записи.
+
+        Границы периода включительны и считаются по Москве.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 с доступными метриками и точками за запрошенный период.
+
+        Raises:
+            ValidationError: Получены некорректные данные или нарушены правила операции.
+      summary: Аналитика дневниковых метрик пациента
+      parameters:
+      - in: query
+        name: date_from
+        schema:
+          type: string
+        description: Начало диапазона дат (YYYY-MM-DD). По умолчанию — 7 дней назад
+      - in: query
+        name: date_to
+        schema:
+          type: string
+        description: Конец диапазона дат (YYYY-MM-DD). По умолчанию — сегодня
+      - in: query
+        name: metric_ids
+        schema:
+          type: string
+        description: Через запятую ID метрик для отображения на графике
+      - in: query
+        name: patient_id
+        schema:
+          type: integer
+        description: ID пациента — обязателен для доктора и опекуна, игнорируется
+          для пациента
+      tags:
+      - diagnoses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsResponse'
+          description: ''
+        '400':
+          description: Неверный формат параметров
+        '403':
+          description: Доступ запрещён
+        '404':
+          description: Пациент не найден
+  /api/diagnoses/diary-entries/:
+    get:
+      operationId: diagnosesDiaryEntriesList
+      description: |-
+        Возвращает все записи дневника пациента в обратном хронологическом порядке.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 со списком записей дневника.
+      summary: Список записей дневника
+      parameters:
+      - in: query
+        name: patient_id
+        schema:
+          type: integer
+        description: ID пациента — обязателен для опекуна, игнорируется для пациента
+      tags:
+      - diagnoses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DiaryEntryInfo'
+          description: ''
+        '400':
+          description: Не передан patient_id (для опекуна)
+        '403':
+          description: Доступ запрещён
+    post:
+      operationId: diagnosesDiaryEntriesCreate
+      description: Передайте допустимые значения всех обязательных метрик пациента.
+      summary: Создание записи дневника
+      parameters:
+      - in: query
+        name: patient_id
+        schema:
+          type: integer
+        description: ID пациента — обязателен для опекуна
+      tags:
+      - diagnoses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiaryEntryCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DiaryEntryCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DiaryEntryCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiaryEntryInfo'
+          description: ''
+        '400':
+          description: Ошибка валидации
+        '403':
+          description: Доступ запрещён
+  /api/diagnoses/diary-entries/{id}/observation/:
+    get:
+      operationId: diagnosesDiaryEntriesObservationRetrieve
+      description: |-
+        Возвращает измерение глюкозы из доступной записи дневника.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+            id: Идентификатор записи дневника.
+
+        Returns:
+            HTTP 200 с ресурсом FHIR Observation в формате application/fhir+json.
+      summary: Получить измерение глюкозы в формате FHIR R5
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: patient_id
+        schema:
+          type: integer
+      tags:
+      - diagnoses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/fhir+json:
+              schema:
+                type: object
+                required:
+                - resourceType
+                - status
+                - code
+                - subject
+                - valueQuantity
+                properties:
+                  resourceType:
+                    type: string
+                    enum:
+                    - Observation
+                  status:
+                    type: string
+                    enum:
+                    - final
+                  code:
+                    type: object
+                  subject:
+                    type: object
+                  valueQuantity:
+                    type: object
+                  effectiveDateTime:
+                    type: string
+                    format: date-time
+          description: ''
+        '400':
+          description: Не указан или некорректен patient_id
+        '401':
+          description: Требуется аутентификация
+        '403':
+          description: Нет доступа к пациенту
+        '404':
+          description: Запись или числовая метрика BG отсутствует
+  /api/diagnoses/diary-entries/{id}/:
+    patch:
+      operationId: diagnosesDiaryEntriesPartialUpdate
+      description: Переданные значения заменяют одноимённые метрики. Все обязательные
+        поля итоговой записи должны быть заполнены.
+      summary: Обновление записи дневника
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: patient_id
+        schema:
+          type: integer
+        description: ID пациента — обязателен для опекуна
+      tags:
+      - diagnoses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDiaryEntryCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDiaryEntryCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDiaryEntryCreate'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiaryEntryInfo'
+          description: ''
+        '400':
+          description: Ошибка валидации
+        '403':
+          description: Доступ запрещён или запись принадлежит другому пациенту
+        '404':
+          description: Запись не найдена
+    delete:
+      operationId: diagnosesDiaryEntriesDestroy
+      description: |-
+        Удаляет запись дневника вместе со всеми её значениями метрик.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+            pk: Первичный ключ записи.
+
+        Returns:
+            HTTP 204 после удаления записи.
+      summary: Удаление записи дневника
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: patient_id
+        schema:
+          type: integer
+        description: ID пациента — обязателен для опекуна
+      tags:
+      - diagnoses
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Запись удалена
+        '403':
+          description: Доступ запрещён или запись принадлежит другому пациенту
+        '404':
+          description: Запись не найдена
+  /api/diagnoses/diary-fields/:
+    get:
+      operationId: diagnosesDiaryFieldsList
+      description: |-
+        Возвращает уникальные поля дневника, агрегированные по всем диагнозам пациента.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 с полями дневника, типами и ограничениями.
+      summary: Поля дневника для пациента
+      parameters:
+      - in: query
+        name: patient_id
+        schema:
+          type: integer
+        description: ID пациента — обязателен для опекуна, игнорируется для пациента
+      tags:
+      - diagnoses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DiaryField'
+          description: ''
+        '400':
+          description: Не передан patient_id (для опекуна)
+        '403':
+          description: Доступ запрещён или опекун не закреплён за пациентом
+        '404':
+          description: Пациент не найден
+  /api/diagnoses/diary-streak/:
+    get:
+      operationId: diagnosesDiaryStreakRetrieve
+      description: |-
+        Возвращает серию пациента; для доктора и опекуна требует patient_id.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 с текущей и максимальной сериями пациента.
+      summary: Серия подряд идущих дней ведения дневника пациента
+      parameters:
+      - in: query
+        name: patient_id
+        schema:
+          type: integer
+        description: ID пациента — обязателен для доктора и опекуна, игнорируется
+          для пациента
+      tags:
+      - diagnoses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatientStreak'
+          description: ''
+        '400':
+          description: Не передан patient_id (для доктора/опекуна)
+        '403':
+          description: Доступ запрещён
+        '404':
+          description: Пациент не найден
+  /api/notifications/email-subscription/:
+    get:
+      operationId: notificationsEmailSubscriptionRetrieve
+      description: |-
+        Возвращает статус или меняет активность email-уведомлений; user_id позволяет управлять настройками пациента.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 со статусом подписки при GET или HTTP 204 при изменении.
+      summary: Статус email-уведомлений текущего пользователя
+      parameters:
+      - in: query
+        name: user_id
+        schema:
+          type: integer
+        description: ID получателя при наличии доступа. По умолчанию используется
+          текущий пользователь.
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSubscriptionStatus'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionUserIdError'
+          description: Параметр user_id должен быть целым числом.
+    post:
+      operationId: notificationsEmailSubscriptionCreate
+      description: |-
+        Возвращает статус или меняет активность email-уведомлений; user_id позволяет управлять настройками пациента.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 со статусом подписки при GET или HTTP 204 при изменении.
+      summary: Включить email-уведомления
+      parameters:
+      - in: query
+        name: user_id
+        schema:
+          type: integer
+        description: ID получателя при наличии доступа. По умолчанию используется
+          текущий пользователь.
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Email-уведомления включены
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionUserIdError'
+          description: Параметр user_id должен быть целым числом.
+    delete:
+      operationId: notificationsEmailSubscriptionDestroy
+      description: |-
+        Возвращает статус или меняет активность email-уведомлений; user_id позволяет управлять настройками пациента.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 со статусом подписки при GET или HTTP 204 при изменении.
+      summary: Отключить email-уведомления
+      parameters:
+      - in: query
+        name: user_id
+        schema:
+          type: integer
+        description: ID получателя при наличии доступа. По умолчанию используется
+          текущий пользователь.
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Email-уведомления отключены
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionUserIdError'
+          description: Параметр user_id должен быть целым числом.
+  /api/notifications/in-app/:
+    get:
+      operationId: notificationsInAppRetrieve
+      description: |-
+        Возвращает пагинированный список in-app уведомлений с количеством непрочитанных.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 со страницей уведомлений, общим и непрочитанным количеством.
+      summary: Список in-app уведомлений текущего пользователя
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+        description: Размер страницы
+      - in: query
+        name: offset
+        schema:
+          type: integer
+        description: Смещение
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InAppNotificationList'
+          description: ''
+  /api/notifications/in-app-subscription/:
+    get:
+      operationId: notificationsInAppSubscriptionRetrieve
+      description: |-
+        Возвращает статус или меняет активность in-app уведомлений; user_id позволяет управлять настройками пациента.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 со статусом подписки при GET или HTTP 204 при изменении.
+      summary: Статус in-app уведомлений текущего пользователя
+      parameters:
+      - in: query
+        name: user_id
+        schema:
+          type: integer
+        description: ID получателя при наличии доступа. По умолчанию используется
+          текущий пользователь.
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSubscriptionStatus'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionUserIdError'
+          description: Параметр user_id должен быть целым числом.
+    post:
+      operationId: notificationsInAppSubscriptionCreate
+      description: |-
+        Возвращает статус или меняет активность in-app уведомлений; user_id позволяет управлять настройками пациента.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 со статусом подписки при GET или HTTP 204 при изменении.
+      summary: Включить in-app уведомления
+      parameters:
+      - in: query
+        name: user_id
+        schema:
+          type: integer
+        description: ID получателя при наличии доступа. По умолчанию используется
+          текущий пользователь.
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: In-app уведомления включены
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionUserIdError'
+          description: Параметр user_id должен быть целым числом.
+    delete:
+      operationId: notificationsInAppSubscriptionDestroy
+      description: |-
+        Возвращает статус или меняет активность in-app уведомлений; user_id позволяет управлять настройками пациента.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 со статусом подписки при GET или HTTP 204 при изменении.
+      summary: Отключить in-app уведомления
+      parameters:
+      - in: query
+        name: user_id
+        schema:
+          type: integer
+        description: ID получателя при наличии доступа. По умолчанию используется
+          текущий пользователь.
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: In-app уведомления отключены
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionUserIdError'
+          description: Параметр user_id должен быть целым числом.
+  /api/notifications/in-app/{notificationId}/read/:
+    patch:
+      operationId: notificationsInAppReadPartialUpdate
+      description: |-
+        Переводит одно in-app уведомление в статус «прочитано».
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+            notification_id: Идентификатор уведомления.
+
+        Returns:
+            HTTP 204 при успешной отметке или HTTP 404, если уведомление недоступно.
+      summary: Пометить in-app уведомление прочитанным
+      parameters:
+      - in: path
+        name: notificationId
+        schema:
+          type: integer
+        required: true
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Уведомление помечено прочитанным
+        '404':
+          description: Уведомление не найдено
+  /api/notifications/in-app/read-all/:
+    post:
+      operationId: notificationsInAppReadAllCreate
+      description: |-
+        Переводит все непрочитанные in-app уведомления пользователя в статус «прочитано».
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 204 после отметки всех доступных уведомлений.
+      summary: Пометить все in-app уведомления прочитанными
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Все уведомления помечены прочитанными
+  /api/notifications/push-subscription/:
+    post:
+      operationId: notificationsPushSubscriptionCreate
+      description: |-
+        Сохраняет push-подписку браузера или деактивирует её для текущего пользователя.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 204 после сохранения или отключения подписки.
+
+        Raises:
+            ValidationError: Получены некорректные данные или нарушены правила операции.
+      summary: Сохранить web push подписку
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushSubscription'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PushSubscription'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PushSubscription'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Подписка сохранена
+        '400':
+          description: Ошибка валидации
+    delete:
+      operationId: notificationsPushSubscriptionDestroy
+      description: |-
+        Сохраняет push-подписку браузера или деактивирует её для текущего пользователя.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 204 после сохранения или отключения подписки.
+
+        Raises:
+            ValidationError: Получены некорректные данные или нарушены правила операции.
+      summary: Отключить web push подписку
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Подписка отключена
+  /api/notifications/schedules/:
+    get:
+      operationId: notificationsSchedulesList
+      description: |-
+        Возвращает расписания для пациента или создаёт расписание для текущего пользователя.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 со списком или обновлённым расписанием, HTTP 201 с новым расписанием.
+
+        Raises:
+            ValidationError: Получены некорректные данные или нарушены правила операции.
+      summary: Список расписаний уведомлений для пациента
+      parameters:
+      - in: query
+        name: patient_id
+        schema:
+          type: integer
+        description: ID пациента, чьи расписания запрашиваются
+        required: true
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NotificationSchedule'
+          description: ''
+        '400':
+          description: Не передан patient_id
+        '403':
+          description: Нет доступа к расписаниям пациента
+        '404':
+          description: Пациент не найден
+    post:
+      operationId: notificationsSchedulesCreate
+      description: |-
+        Возвращает расписания для пациента или создаёт расписание для текущего пользователя.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 со списком или обновлённым расписанием, HTTP 201 с новым расписанием.
+
+        Raises:
+            ValidationError: Получены некорректные данные или нарушены правила операции.
+      summary: Создать или обновить расписание уведомлений
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationScheduleCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NotificationScheduleCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NotificationScheduleCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSchedule'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSchedule'
+          description: ''
+        '400':
+          description: Ошибка валидации
+        '403':
+          description: Нет доступа к пациенту
+  /api/notifications/schedules/{scheduleId}/:
+    patch:
+      operationId: notificationsSchedulesPartialUpdate
+      description: |-
+        Обновляет дни, время и статус активности расписания уведомлений.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+            schedule_id: Идентификатор расписания.
+
+        Returns:
+            HTTP 200 с обновлённым расписанием.
+
+        Raises:
+            ValidationError: Получены некорректные данные или нарушены правила операции.
+      summary: Обновить параметры расписания уведомлений
+      parameters:
+      - in: path
+        name: scheduleId
+        schema:
+          type: integer
+        required: true
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedNotificationScheduleUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedNotificationScheduleUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedNotificationScheduleUpdate'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSchedule'
+          description: ''
+        '400':
+          description: Ошибка валидации
+        '403':
+          description: Нет прав на изменение расписания
+        '404':
+          description: Расписание не найдено
+  /api/notifications/vapid-public-key/:
+    get:
+      operationId: notificationsVapidPublicKeyRetrieve
+      description: |-
+        Возвращает публичный VAPID-ключ для создания push-подписки в браузере.
+
+        Args:
+            _request: HTTP-запрос к открытому эндпоинту.
+
+        Returns:
+            HTTP 200 с открытым ключом VAPID.
+      summary: Публичный VAPID-ключ для web push
+      tags:
+      - notifications
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VapidPublicKey'
+          description: ''
+  /api/notifications/vk-subscription/:
+    get:
+      operationId: notificationsVkSubscriptionRetrieve
+      description: |-
+        Возвращает статус VK-канала или отключает его; user_id позволяет управлять настройками пациента.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 со статусом подписки при GET или HTTP 204 при отключении.
+      summary: Статус VK-уведомлений пользователя
+      parameters:
+      - in: query
+        name: user_id
+        schema:
+          type: integer
+        description: ID получателя при наличии доступа. По умолчанию используется
+          текущий пользователь.
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSubscriptionStatus'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionUserIdError'
+          description: Параметр user_id должен быть целым числом.
+    delete:
+      operationId: notificationsVkSubscriptionDestroy
+      description: |-
+        Возвращает статус VK-канала или отключает его; user_id позволяет управлять настройками пациента.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 со статусом подписки при GET или HTTP 204 при отключении.
+      summary: Отключить VK-уведомления
+      parameters:
+      - in: query
+        name: user_id
+        schema:
+          type: integer
+        description: ID получателя при наличии доступа. По умолчанию используется
+          текущий пользователь.
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: VK-уведомления отключены
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionUserIdError'
+          description: Параметр user_id должен быть целым числом.
+  /api/notifications/vk-subscription/generate-token/:
+    post:
+      operationId: notificationsVkSubscriptionGenerateTokenCreate
+      description: |-
+        Генерирует токен для пользователя (или пациента по user_id) для отправки команды /connect TOKEN.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 с токеном привязки и сроком действия в секундах.
+      summary: Сгенерировать токен для привязки VK-аккаунта
+      parameters:
+      - in: query
+        name: user_id
+        schema:
+          type: integer
+        description: ID получателя при наличии доступа. По умолчанию используется
+          текущий пользователь.
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VkLinkTokenResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionUserIdError'
+          description: Параметр user_id должен быть целым числом.
+  /api/users/{userId}/:
+    get:
+      operationId: usersRetrieve
+      description: |-
+        Возвращает или обновляет профиль пользователя; доступен только владельцу аккаунта.
+
+        Args:
+            request: Запрос GET для чтения или PATCH с новым именем и фамилией.
+            user_id: Идентификатор владельца профиля в URL.
+
+        Returns:
+            HTTP 200 с сериализованным профилем.
+
+        Raises:
+            PermissionDenied: Идентификатор в запросе не совпадает с идентификатором текущего пользователя.
+            ValidationError: В PATCH переданы некорректные данные профиля.
+            Http404: Пользователь по указанному идентификатору отсутствует.
+      summary: Профиль пользователя
+      parameters:
+      - in: path
+        name: userId
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+          description: ''
+        '403':
+          description: Доступ запрещён
+        '404':
+          description: Пользователь не найден
+    patch:
+      operationId: usersPartialUpdate
+      description: |-
+        Возвращает или обновляет профиль пользователя; доступен только владельцу аккаунта.
+
+        Args:
+            request: Запрос GET для чтения или PATCH с новым именем и фамилией.
+            user_id: Идентификатор владельца профиля в URL.
+
+        Returns:
+            HTTP 200 с сериализованным профилем.
+
+        Raises:
+            PermissionDenied: Идентификатор в запросе не совпадает с идентификатором текущего пользователя.
+            ValidationError: В PATCH переданы некорректные данные профиля.
+            Http404: Пользователь по указанному идентификатору отсутствует.
+      summary: Обновление имени и фамилии
+      parameters:
+      - in: path
+        name: userId
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUpdateProfile'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUpdateProfile'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUpdateProfile'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+          description: ''
+        '403':
+          description: Доступ запрещён
+        '404':
+          description: Пользователь не найден
+  /api/users/{userId}/email-change/:
+    post:
+      operationId: usersEmailChangeCreate
+      description: |-
+        Проверяет новый email на уникальность и отправляет OTP для подтверждения.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+            user_id: Идентификатор пользователя.
+
+        Returns:
+            HTTP 204 после отправки кода подтверждения на новый адрес.
+
+        Raises:
+            PermissionDenied: У текущего пользователя нет доступа к запрошенному объекту или операции.
+            ValidationError: Получены некорректные данные или нарушены правила операции.
+      summary: Запрос смены email
+      parameters:
+      - in: path
+        name: userId
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailChangeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailChangeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailChangeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: OTP отправлен на новый email
+        '403':
+          description: Доступ запрещён
+  /api/users/{userId}/email-change/verify/:
+    post:
+      operationId: usersEmailChangeVerifyCreate
+      description: |-
+        Проверяет OTP и применяет новый email к аккаунту пользователя.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+            user_id: Идентификатор пользователя.
+
+        Returns:
+            HTTP 200 с обновлённым профилем.
+
+        Raises:
+            PermissionDenied: У текущего пользователя нет доступа к запрошенному объекту или операции.
+            ValidationError: Получены некорректные данные или нарушены правила операции.
+      summary: Подтверждение смены email
+      parameters:
+      - in: path
+        name: userId
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailChangeVerify'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailChangeVerify'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailChangeVerify'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+          description: ''
+        '403':
+          description: Доступ запрещён
+  /api/users/{userId}/password-reset/:
+    post:
+      operationId: usersPasswordResetCreate
+      description: |-
+        Генерирует OTP и отправляет его на текущий email пользователя.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+            user_id: Идентификатор пользователя.
+
+        Returns:
+            HTTP 204 после отправки кода на адрес пользователя.
+
+        Raises:
+            PermissionDenied: У текущего пользователя нет доступа к запрошенному объекту или операции.
+      summary: Запрос смены пароля
+      parameters:
+      - in: path
+        name: userId
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: OTP отправлен на email пользователя
+        '403':
+          description: Доступ запрещён
+  /api/users/{userId}/password-reset/verify/:
+    post:
+      operationId: usersPasswordResetVerifyCreate
+      description: |-
+        Проверяет OTP и устанавливает новый пароль пользователя.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+            user_id: Идентификатор пользователя.
+
+        Returns:
+            HTTP 204 после установки нового пароля.
+
+        Raises:
+            PermissionDenied: У текущего пользователя нет доступа к запрошенному объекту или операции.
+            ValidationError: Получены некорректные данные или нарушены правила операции.
+      summary: Подтверждение смены пароля
+      parameters:
+      - in: path
+        name: userId
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetVerify'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetVerify'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetVerify'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Пароль успешно изменён
+        '403':
+          description: Доступ запрещён
+  /api/users/auth/login/:
+    post:
+      operationId: usersAuthLoginCreate
+      description: |-
+        Принимает email и пароль, отправляет OTP на почту, возвращает pre_auth_token.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 с временным токеном для проверки одноразового кода.
+
+        Raises:
+            ValidationError: Получены некорректные данные или нарушены правила операции.
+      summary: Шаг 1. Вход по email и паролю
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Login'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+          description: ''
+  /api/users/auth/logout/:
+    post:
+      operationId: usersAuthLogoutCreate
+      description: |-
+        Добавляет refresh-токен в Redis-блэклист и завершает сессию.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 204 после выхода.
+
+        Raises:
+            ValidationError: Получены некорректные данные или нарушены правила операции.
+      summary: Выход из системы
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Logout'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Logout'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Logout'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Успешный выход
+  /api/users/auth/token/refresh/:
+    post:
+      operationId: usersAuthTokenRefreshCreate
+      description: |-
+        Инвалидирует старый refresh-токен и выпускает новую пару.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 с новой парой токенов.
+
+        Raises:
+            ValidationError: Получены некорректные данные или нарушены правила операции.
+      summary: Обновление JWT-токенов
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JwtTokenPair'
+          description: ''
+  /api/users/auth/verify-otp/:
+    post:
+      operationId: usersAuthVerifyOtpCreate
+      description: |-
+        Принимает pre_auth_token и OTP, возвращает JWT access и refresh токены.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 с токенами доступа и обновления.
+
+        Raises:
+            ValidationError: Получены некорректные данные или нарушены правила операции.
+      summary: Шаг 2. Подтверждение OTP
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyOTP'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VerifyOTP'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VerifyOTP'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JwtTokenPair'
+          description: ''
+  /api/users/caregivers/:
+    get:
+      operationId: usersCaregiversList
+      description: |-
+        Возвращает всех опекунов системы для использования в фильтрах.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 со списком опекунов.
+      summary: Список опекунов
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserShort'
+          description: ''
+  /api/users/doctors/:
+    get:
+      operationId: usersDoctorsList
+      description: |-
+        Возвращает всех докторов системы для использования в фильтрах.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 со списком врачей.
+      summary: Список докторов
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserShort'
+          description: ''
+  /api/users/patients/:
+    get:
+      operationId: usersPatientsList
+      description: |-
+        Возвращает постраничный список пациентов с количеством опекунов для доктора или опекуна.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+
+        Returns:
+            HTTP 200 с запрошенной страницей списка пациентов.
+      summary: Список пациентов
+      parameters:
+      - in: query
+        name: attached
+        schema:
+          type: boolean
+        description: Только прикреплённые к текущему доктору пациенты. Для опекунов
+          игнорируется.
+      - in: query
+        name: caregivers
+        schema:
+          type: array
+          items:
+            type: integer
+        description: 'Фильтр по опекунам (повторяемый параметр): пациенты хотя бы
+          одного из указанных опекунов.'
+      - in: query
+        name: diagnoses
+        schema:
+          type: array
+          items:
+            type: integer
+        description: 'Фильтр по диагнозам (повторяемый параметр): пациенты хотя бы
+          с одним из указанных диагнозов.'
+      - in: query
+        name: doctors
+        schema:
+          type: array
+          items:
+            type: integer
+        description: 'Фильтр по докторам (повторяемый параметр): пациенты хотя бы
+          одного из указанных докторов.'
+      - in: query
+        name: has_caregiver
+        schema:
+          type: string
+          enum:
+          - all
+          - 'no'
+          - 'yes'
+        description: 'Фильтр по наличию опекуна: all — все, yes — есть опекун, no
+          — нет опекуна.'
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: Номер страницы (начиная с 1).
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: Количество записей на странице.
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Поиск по имени, фамилии или email пациента (регистронезависимый).
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatientListResponse'
+          description: ''
+        '403':
+          description: Доступ запрещён — только для докторов и опекунов
+  /api/users/patients/{patientId}/:
+    patch:
+      operationId: usersPatientsPartialUpdate
+      description: |-
+        Обновляет диагнозы и список докторов пациента; доступно только прикреплённому доктору.
+
+        Args:
+            request: HTTP-запрос с данными текущего пользователя.
+            patient_id: Идентификатор пациента.
+
+        Returns:
+            HTTP 200 с обновлёнными данными пациента.
+
+        Raises:
+            ValidationError: Получены некорректные данные или нарушены правила операции.
+      summary: Редактирование пациента доктором
+      parameters:
+      - in: path
+        name: patientId
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEditPatient'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEditPatient'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEditPatient'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatientListItem'
+          description: ''
+        '403':
+          description: Доступ запрещён — только для прикреплённых докторов
+        '404':
+          description: Пациент не найден
+components:
+  schemas:
+    AnalyticsDataPoint:
+      type: object
+      description: Одна точка данных на графике аналитики — значение метрики в момент
+        замера или создания записи.
+      properties:
+        date:
+          type: string
+          format: date-time
+        metricId:
+          type: integer
+        value:
+          type: number
+          format: double
+      required:
+      - date
+      - metricId
+      - value
+    AnalyticsMetric:
+      type: object
+      description: Метрика, доступная для отображения на графике аналитики.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Название
+          maxLength: 255
+        code:
+          type: string
+          title: Код
+          maxLength: 50
+        unit:
+          type: string
+          title: Единица измерения
+          maxLength: 50
+      required:
+      - code
+      - id
+      - name
+    AnalyticsResponse:
+      type: object
+      description: 'Ответ эндпоинта аналитики: доступные метрики и точки данных за
+        выбранный период.'
+      properties:
+        availableMetrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnalyticsMetric'
+        dataPoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnalyticsDataPoint'
+      required:
+      - availableMetrics
+      - dataPoints
+    CaregiverChatGroup:
+      type: object
+      description: Группа чатов опекуна — один пациент, его доктора и другие опекуны.
+      properties:
+        patient:
+          $ref: '#/components/schemas/ChatGroupMember'
+        doctors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatGroupMember'
+        caregivers:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatGroupMember'
+      required:
+      - caregivers
+      - doctors
+      - patient
+    ChatGroupMember:
+      type: object
+      description: Участник группы чатов с id чата, временем и превью последнего сообщения.
+      properties:
+        id:
+          type: integer
+        firstName:
+          type: string
+        lastName:
+          type: string
+        chatId:
+          type: integer
+          nullable: true
+        lastMessageAt:
+          type: string
+          format: date-time
+          nullable: true
+        lastMessage:
+          allOf:
+          - $ref: '#/components/schemas/LastMessagePreview'
+          nullable: true
+      required:
+      - chatId
+      - firstName
+      - id
+      - lastMessage
+      - lastMessageAt
+      - lastName
+    ChatItem:
+      type: object
+      description: Чат со сведениями о собеседнике — для плоского списка пациента.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        interlocutor:
+          type: object
+          additionalProperties: {}
+          description: |-
+            Возвращает данные собеседника (не текущего пользователя).
+
+            Args:
+                obj: Объект, переданный Django для обработки.
+
+            Returns:
+                Данные собеседника (не текущего пользователя).
+          readOnly: true
+        lastMessage:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          description: |-
+            Возвращает превью последнего сообщения из аннотаций запроса.
+
+            Args:
+                obj: Объект, переданный Django для обработки.
+
+            Returns:
+                Превью последнего сообщения из аннотаций запроса.
+          readOnly: true
+        lastMessageAt:
+          type: string
+          format: date-time
+          nullable: true
+          title: Дата последнего сообщения
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Дата создания
+      required:
+      - createdAt
+      - id
+      - interlocutor
+      - lastMessage
+    DiagnosisShort:
+      type: object
+      description: Краткое представление диагноза для вложения в другие сериализаторы.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Название
+          maxLength: 255
+        code:
+          type: string
+          title: Код (МКБ)
+          maxLength: 50
+      required:
+      - code
+      - id
+      - name
+    DiaryEntryAuthorInfo:
+      type: object
+      description: Автор записи дневника — пациент или опекун, создавший запись.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        firstName:
+          type: string
+          title: Имя
+          maxLength: 150
+        lastName:
+          type: string
+          title: Фамилия
+          maxLength: 150
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          title: Роль
+      required:
+      - firstName
+      - id
+      - lastName
+      - role
+    DiaryEntryCreate:
+      type: object
+      description: Тело запроса для создания или обновления записи дневника.
+      properties:
+        values:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiaryEntryValueCreate'
+        measuredAt:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - values
+    DiaryEntryInfo:
+      type: object
+      description: Запись дневника с вложенными значениями метрик.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Дата записи
+        measuredAt:
+          type: string
+          format: date-time
+          nullable: true
+          title: Время измерения
+        author:
+          allOf:
+          - $ref: '#/components/schemas/DiaryEntryAuthorInfo'
+          readOnly: true
+        values:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiaryEntryValueInfo'
+          readOnly: true
+      required:
+      - author
+      - createdAt
+      - id
+      - values
+    DiaryEntryValueCreate:
+      type: object
+      description: Значение одной метрики в создаваемой или обновляемой записи дневника.
+      properties:
+        metricId:
+          type: integer
+        valueNumber:
+          type: number
+          format: double
+          nullable: true
+        valueText:
+          type: string
+          default: ''
+        valueBoolean:
+          type: boolean
+          nullable: true
+      required:
+      - metricId
+    DiaryEntryValueInfo:
+      type: object
+      description: Значение метрики в составе ответа на запрос записи дневника.
+      properties:
+        metricId:
+          type: integer
+          readOnly: true
+        metricName:
+          type: string
+          readOnly: true
+        metricCode:
+          type: string
+          readOnly: true
+        metricType:
+          type: string
+          readOnly: true
+        metricUnit:
+          type: string
+          readOnly: true
+        valueNumber:
+          type: number
+          format: double
+          nullable: true
+          title: Числовое значение
+        valueText:
+          type: string
+          title: Текстовое значение
+        valueBoolean:
+          type: boolean
+          nullable: true
+          title: Булево значение
+      required:
+      - metricCode
+      - metricId
+      - metricName
+      - metricType
+      - metricUnit
+    DiaryField:
+      type: object
+      description: Поле дневника с агрегированными ограничениями по всем диагнозам
+        пациента.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Название
+          maxLength: 255
+        code:
+          type: string
+          title: Код
+          maxLength: 50
+        unit:
+          type: string
+          title: Единица измерения
+          maxLength: 50
+        type:
+          allOf:
+          - $ref: '#/components/schemas/TypeEnum'
+          title: Тип значения
+        isRequired:
+          type: boolean
+        minValue:
+          type: number
+          format: double
+          nullable: true
+        maxValue:
+          type: number
+          format: double
+          nullable: true
+      required:
+      - code
+      - id
+      - isRequired
+      - maxValue
+      - minValue
+      - name
+      - type
+    DoctorChatGroup:
+      type: object
+      description: Группа чатов доктора — один пациент и все его опекуны.
+      properties:
+        patient:
+          $ref: '#/components/schemas/ChatGroupMember'
+        caregivers:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatGroupMember'
+      required:
+      - caregivers
+      - patient
+    EmailChangeRequest:
+      type: object
+      description: 'Сериализатор запроса на смену email: проверяет уникальность и
+        отправляет OTP на новый адрес.'
+      properties:
+        newEmail:
+          type: string
+          format: email
+      required:
+      - newEmail
+    EmailChangeVerify:
+      type: object
+      description: 'Сериализатор подтверждения смены email: проверяет OTP и применяет
+        новый адрес.'
+      properties:
+        otp:
+          type: string
+          maxLength: 6
+          minLength: 6
+      required:
+      - otp
+    InAppNotification:
+      type: object
+      description: In-app уведомление для отображения в ленте колокольчика на фронтенде.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          description: |-
+            Извлекает заголовок уведомления из поля metadata.
+
+            Args:
+                obj: Объект, переданный Django для обработки.
+
+            Returns:
+                Строка с результатом операции.
+          readOnly: true
+        body:
+          type: string
+          description: |-
+            Извлекает текст уведомления из поля metadata.
+
+            Args:
+                obj: Объект, переданный Django для обработки.
+
+            Returns:
+                Строка с результатом операции.
+          readOnly: true
+        isRead:
+          type: boolean
+          nullable: true
+          title: Прочитано
+        sentAt:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Отправлено
+      required:
+      - body
+      - id
+      - sentAt
+      - title
+    InAppNotificationList:
+      type: object
+      description: Пагинированный ответ со списком in-app уведомлений и счётчиком
+        непрочитанных.
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/InAppNotification'
+        count:
+          type: integer
+        unreadCount:
+          type: integer
+        hasMore:
+          type: boolean
+      required:
+      - count
+      - hasMore
+      - results
+      - unreadCount
+    JwtTokenPair:
+      type: object
+      properties:
+        access:
+          type: string
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    LastMessagePreview:
+      type: object
+      description: Превью последнего сообщения для отображения в списке чатов.
+      properties:
+        content:
+          type: string
+        senderName:
+          type: string
+      required:
+      - content
+      - senderName
+    Login:
+      type: object
+      description: 'Сериализатор первого шага: проверяет пароль, отправляет OTP, возвращает
+        pre_auth_token.'
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - email
+      - password
+    LoginResponse:
+      type: object
+      properties:
+        preAuthToken:
+          type: string
+      required:
+      - preAuthToken
+    Logout:
+      type: object
+      description: 'Сериализатор выхода из системы: добавляет refresh-токен в Redis-блэклист.'
+      properties:
+        refresh:
+          type: string
+      required:
+      - refresh
+    Message:
+      type: object
+      description: Сообщение чата с данными отправителя.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        sender:
+          allOf:
+          - $ref: '#/components/schemas/MessageSender'
+          readOnly: true
+        content:
+          type: string
+          nullable: true
+          description: |-
+            Скрывает текст удалённого сообщения.
+
+            Args:
+                obj: Объект, переданный Django для обработки.
+
+            Returns:
+                Найденный объект либо None при отсутствии результата.
+          readOnly: true
+        isDeleted:
+          type: boolean
+          title: Удалено
+        edited:
+          type: boolean
+          readOnly: true
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Дата отправки
+      required:
+      - content
+      - createdAt
+      - edited
+      - id
+      - sender
+    MessagePage:
+      type: object
+      description: Страница сообщений с флагом наличия более старых записей.
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+        hasMore:
+          type: boolean
+      required:
+      - hasMore
+      - results
+    MessageSender:
+      type: object
+      description: Краткие данные отправителя сообщения.
+      properties:
+        id:
+          type: integer
+        firstName:
+          type: string
+        lastName:
+          type: string
+      required:
+      - firstName
+      - id
+      - lastName
+    NotificationSchedule:
+      type: object
+      description: Расписание уведомлений с вложенными данными получателя для чтения.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        recipient:
+          allOf:
+          - $ref: '#/components/schemas/RecipientBrief'
+          readOnly: true
+        daysOfWeek:
+          type: array
+          items:
+            type: integer
+          readOnly: true
+        times:
+          type: array
+          items:
+            type: string
+            format: time
+          readOnly: true
+        strategy:
+          $ref: '#/components/schemas/StrategyEnum'
+        isEnabled:
+          type: boolean
+          title: Включено
+        updatedAt:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Обновлено
+      required:
+      - daysOfWeek
+      - id
+      - recipient
+      - times
+      - updatedAt
+    NotificationScheduleCreate:
+      type: object
+      description: 'Сериализатор создания расписания уведомлений: проверяет пациента
+        и параметры расписания.'
+      properties:
+        patientId:
+          type: integer
+        recipientId:
+          type: integer
+        daysOfWeek:
+          type: array
+          items:
+            type: integer
+            maximum: 6
+            minimum: 0
+        times:
+          type: array
+          items:
+            type: string
+            format: time
+        isEnabled:
+          type: boolean
+          default: true
+        strategy:
+          $ref: '#/components/schemas/StrategyEnum'
+      required:
+      - daysOfWeek
+      - patientId
+      - times
+    NotificationSubscriptionStatus:
+      type: object
+      description: Состояние подписки на канал уведомлений.
+      properties:
+        isActive:
+          type: boolean
+      required:
+      - isActive
+    PasswordResetVerify:
+      type: object
+      description: 'Сериализатор подтверждения смены пароля: проверяет OTP и устанавливает
+        новый пароль.'
+      properties:
+        otp:
+          type: string
+          maxLength: 6
+          minLength: 6
+        newPassword:
+          type: string
+          writeOnly: true
+      required:
+      - newPassword
+      - otp
+    PatchedDiaryEntryCreate:
+      type: object
+      description: Тело запроса для создания или обновления записи дневника.
+      properties:
+        values:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiaryEntryValueCreate'
+        measuredAt:
+          type: string
+          format: date-time
+          nullable: true
+    PatchedEditPatient:
+      type: object
+      description: 'Сериализатор редактирования пациента доктором: синхронизирует
+        диагнозы и прикреплённых докторов.'
+      properties:
+        diagnoses:
+          type: array
+          items:
+            type: integer
+        doctors:
+          type: array
+          items:
+            type: integer
+    PatchedNotificationScheduleUpdate:
+      type: object
+      description: 'Сериализатор обновления расписания: дни недели, время и признак
+        активности.'
+      properties:
+        daysOfWeek:
+          type: array
+          items:
+            type: integer
+            maximum: 6
+            minimum: 0
+        times:
+          type: array
+          items:
+            type: string
+            format: time
+        isEnabled:
+          type: boolean
+        strategy:
+          $ref: '#/components/schemas/StrategyEnum'
+    PatchedUpdateProfile:
+      type: object
+      description: Сериализатор обновления имени и фамилии пользователя.
+      properties:
+        firstName:
+          type: string
+          title: Имя
+          maxLength: 150
+        lastName:
+          type: string
+          title: Фамилия
+          maxLength: 150
+    PatientCaregiver:
+      type: object
+      description: Опекун пациента с полями пользователя верхнего уровня для корректной
+        генерации схемы.
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+          format: email
+        firstName:
+          type: string
+        lastName:
+          type: string
+      required:
+      - email
+      - firstName
+      - id
+      - lastName
+    PatientDiagnosis:
+      type: object
+      description: Диагноз пациента с полями диагноза верхнего уровня для корректной
+        генерации схемы.
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        code:
+          type: string
+      required:
+      - code
+      - id
+      - name
+    PatientDoctor:
+      type: object
+      description: Доктор пациента с полями пользователя верхнего уровня для корректной
+        генерации схемы.
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+          format: email
+        firstName:
+          type: string
+        lastName:
+          type: string
+      required:
+      - email
+      - firstName
+      - id
+      - lastName
+    PatientListItem:
+      type: object
+      description: 'Сериализатор элемента списка пациентов: основные поля, опекуны,
+        доктора и диагнозы.'
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        firstName:
+          type: string
+          title: Имя
+          maxLength: 150
+        lastName:
+          type: string
+          title: Фамилия
+          maxLength: 150
+        dateJoined:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Дата регистрации
+        caregiverCount:
+          type: integer
+        diagnoses:
+          type: array
+          items:
+            $ref: '#/components/schemas/PatientDiagnosis'
+        doctors:
+          type: array
+          items:
+            $ref: '#/components/schemas/PatientDoctor'
+        caregivers:
+          type: array
+          items:
+            $ref: '#/components/schemas/PatientCaregiver'
+        streak:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          description: |-
+            Возвращает данные серии пациента или None, если серия ещё не создавалась.
+
+            Args:
+                obj: Объект, переданный Django для обработки.
+
+            Returns:
+                Данные серии пациента или None, если серия ещё не создавалась.
+          readOnly: true
+      required:
+      - caregiverCount
+      - caregivers
+      - dateJoined
+      - diagnoses
+      - doctors
+      - email
+      - firstName
+      - id
+      - lastName
+      - streak
+    PatientListResponse:
+      type: object
+      properties:
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PatientListItem'
+      required:
+      - count
+      - results
+    PatientStreak:
+      type: object
+      description: Серия подряд идущих дней с записью в дневнике состояния пациента.
+      properties:
+        currentStreak:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Текущая серия
+        maxStreak:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Максимальная серия
+        lastEntryDate:
+          type: string
+          format: date
+          nullable: true
+          title: Дата последней записи
+    PushSubscription:
+      type: object
+      description: Push-подписка браузера для хранения в NotificationChannelConfig.
+      properties:
+        endpoint:
+          type: string
+          format: uri
+        keys:
+          $ref: '#/components/schemas/PushSubscriptionKeys'
+      required:
+      - endpoint
+      - keys
+    PushSubscriptionKeys:
+      type: object
+      description: Криптографические ключи push-подписки браузера (P-256 DH и auth-секрет).
+      properties:
+        p256dh:
+          type: string
+        auth:
+          type: string
+      required:
+      - auth
+      - p256dh
+    RecipientBrief:
+      type: object
+      description: Краткое представление получателя уведомления для вложенных ответов.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        firstName:
+          type: string
+          title: Имя
+          maxLength: 150
+        lastName:
+          type: string
+          title: Фамилия
+          maxLength: 150
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          title: Роль
+      required:
+      - firstName
+      - id
+      - lastName
+      - role
+    RoleEnum:
+      enum:
+      - doctor
+      - patient
+      - caregiver
+      type: string
+      description: |-
+        * `doctor` - Доктор
+        * `patient` - Пациент
+        * `caregiver` - Опекун
+    StrategyEnum:
+      enum:
+      - static
+      - heuristic
+      - discounted_ucb
+      type: string
+      description: |-
+        * `static` - По расписанию
+        * `heuristic` - Эвристический
+        * `discounted_ucb` - Адаптивный (D-UCB)
+    SubscriptionUserIdError:
+      type: object
+      properties:
+        userId:
+          type: array
+          items:
+            type: string
+      required:
+      - userId
+    TokenRefresh:
+      type: object
+      description: 'Сериализатор ротации токенов: инвалидирует старый refresh, выпускает
+        новую пару.'
+      properties:
+        refresh:
+          type: string
+      required:
+      - refresh
+    TypeEnum:
+      enum:
+      - number
+      - boolean
+      - text
+      type: string
+      description: |-
+        * `number` - Число
+        * `boolean` - Да/Нет
+        * `text` - Текст
+    UserProfile:
+      type: object
+      description: Сериализатор профиля пользователя для отображения публичных данных.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        firstName:
+          type: string
+          title: Имя
+          maxLength: 150
+        lastName:
+          type: string
+          title: Фамилия
+          maxLength: 150
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          title: Роль
+        dateJoined:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Дата регистрации
+      required:
+      - dateJoined
+      - email
+      - firstName
+      - id
+      - lastName
+      - role
+    UserShort:
+      type: object
+      description: Краткое представление пользователя для списков фильтрации.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        firstName:
+          type: string
+          title: Имя
+          maxLength: 150
+        lastName:
+          type: string
+          title: Фамилия
+          maxLength: 150
+      required:
+      - email
+      - firstName
+      - id
+      - lastName
+    VapidPublicKey:
+      type: object
+      properties:
+        publicKey:
+          type: string
+      required:
+      - publicKey
+    VerifyOTP:
+      type: object
+      description: 'Сериализатор второго шага: проверяет OTP и выдаёт JWT-пару.'
+      properties:
+        preAuthToken:
+          type: string
+        otp:
+          type: string
+          maxLength: 6
+          minLength: 6
+      required:
+      - otp
+      - preAuthToken
+    VkLinkTokenResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        expiresIn:
+          type: integer
+      required:
+      - expiresIn
+      - token
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+x-websockets:
+  /ws/chats/{chatId}/:
+    description: Обмен сообщениями между участниками чата. История доступна по REST.
+    authentication: JWT access token в параметре запроса token
+    clientEvents:
+      message:
+        type: object
+        required:
+        - content
+        properties:
+          type:
+            type: string
+            enum:
+            - message
+          content:
+            type: string
+            minLength: 1
+            maxLength: 10000
+        example:
+          type: message
+          content: Здравствуйте!
+        description: При отсутствии type сервер считает сообщение командой message.
+      edit:
+        type: object
+        required:
+        - type
+        - messageId
+        - content
+        properties:
+          type:
+            type: string
+            enum:
+            - edit
+          messageId:
+            type: integer
+          content:
+            type: string
+            minLength: 1
+            maxLength: 10000
+        example:
+          type: edit
+          messageId: 42
+          content: Новый текст
+      delete:
+        type: object
+        required:
+        - type
+        - messageId
+        properties:
+          type:
+            type: string
+            enum:
+            - delete
+          messageId:
+            type: integer
+        example:
+          type: delete
+          messageId: 42
+    serverEvents:
+      chat.message:
+        type: object
+        required:
+        - type
+        - message
+        properties:
+          type:
+            type: string
+            enum:
+            - chat.message
+          message:
+            allOf:
+            - $ref: '#/components/schemas/Message'
+            - type: object
+              required:
+              - isDeleted
+              properties:
+                content:
+                  type: string
+                  minLength: 1
+                  maxLength: 10000
+        example:
+          type: chat.message
+          message:
+            id: 42
+            sender:
+              id: 5
+              firstName: Иван
+              lastName: Иванов
+            content: Здравствуйте!
+            isDeleted: false
+            edited: false
+            createdAt: '2026-12-21T12:00:00+03:00'
+      chat.messageEdited:
+        type: object
+        required:
+        - type
+        - messageId
+        - content
+        properties:
+          type:
+            type: string
+            enum:
+            - chat.messageEdited
+          messageId:
+            type: integer
+          content:
+            type: string
+            minLength: 1
+            maxLength: 10000
+        example:
+          type: chat.messageEdited
+          messageId: 42
+          content: Новый текст
+      chat.messageDeleted:
+        type: object
+        required:
+        - type
+        - messageId
+        properties:
+          type:
+            type: string
+            enum:
+            - chat.messageDeleted
+          messageId:
+            type: integer
+        example:
+          type: chat.messageDeleted
+          messageId: 42
+      error:
+        type: object
+        required:
+        - type
+        - code
+        - detail
+        properties:
+          type:
+            type: string
+            enum:
+            - error
+          code:
+            type: string
+            enum:
+            - invalid_json
+            - empty_content
+            - too_long
+            - invalid_message_id
+            - not_found
+          detail:
+            type: string
+        example:
+          type: error
+          code: not_found
+          detail: Сообщение не найдено или недоступно.
+  /ws/notifications/:
+    description: Новые уведомления и счётчик непрочитанных для текущего пользователя.
+    authentication: JWT access token в параметре запроса token
+    clientEvents:
+      mark_read:
+        type: object
+        required:
+        - type
+        - id
+        properties:
+          type:
+            type: string
+            enum:
+            - mark_read
+          id:
+            type: integer
+        example:
+          type: mark_read
+          id: 42
+      mark_all_read:
+        type: object
+        required:
+        - type
+        properties:
+          type:
+            type: string
+            enum:
+            - mark_all_read
+        example:
+          type: mark_all_read
+    serverEvents:
+      init:
+        type: object
+        required:
+        - type
+        - unreadCount
+        properties:
+          type:
+            type: string
+            enum:
+            - init
+          unreadCount:
+            type: integer
+            minimum: 0
+        example:
+          type: init
+          unreadCount: 3
+        description: Начальный счётчик непрочитанных при подключении.
+      unreadCount:
+        type: object
+        required:
+        - type
+        - unreadCount
+        properties:
+          type:
+            type: string
+            enum:
+            - unreadCount
+          unreadCount:
+            type: integer
+            minimum: 0
+        example:
+          type: unreadCount
+          unreadCount: 3
+        description: Обновлённый счётчик после команды mark_read или mark_all_read.
+      notification.new:
+        type: object
+        required:
+        - type
+        - notification
+        properties:
+          type:
+            type: string
+            enum:
+            - notification.new
+          notification:
+            allOf:
+            - $ref: '#/components/schemas/InAppNotification'
+            - type: object
+              required:
+              - isRead
+              properties:
+                isRead:
+                  type: boolean
+        example:
+          type: notification.new
+          notification:
+            id: 42
+            title: Напоминание о дневнике
+            body: Заполните дневник.
+            isRead: false
+            sentAt: '2026-12-21T09:00:00+00:00'

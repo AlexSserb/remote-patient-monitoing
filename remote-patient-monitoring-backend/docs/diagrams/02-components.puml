@@ -1,0 +1,30 @@
+@startuml
+component "Веб-приложение\nNext.js / Mantine" as Web
+
+component "Обратный прокси\nNginx" as Proxy
+
+package "Backend Django / Daphne" as Backend {
+  component "Учётные записи" as Users
+  component "Диагнозы, дневник\nи аналитика" as Diary
+  component "Чаты" as Chat
+  component "Уведомления" as Notify
+}
+
+component "Периодические задачи\nCelery Beat" as Beat
+component "Обработчик задач\nCelery Worker" as Worker
+database "Redis" as Redis
+database "PostgreSQL" as Db
+
+Web --> Proxy : HTTP и WebSocket
+Proxy --> Backend : HTTP и WebSocket
+
+Users --> Db
+Diary --> Db
+Chat --> Db
+Notify --> Db
+Chat --> Redis : события
+Notify --> Redis : события
+Beat --> Redis : задания
+Redis --> Worker : очередь
+Worker --> Notify : рассылка по расписанию
+@enduml
