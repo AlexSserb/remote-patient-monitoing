@@ -1,0 +1,68 @@
+[
+  {
+    "model": "notifications.notificationrecord",
+    "pk": 1,
+    "fields": {
+      "schedule": null,
+      "recipient": 3,
+      "patient": 5,
+      "channel": "in_app",
+      "channel_target": "3",
+      "status": "opened",
+      "reaction_score": null,
+      "sent_at": "2026-05-20T09:00:00.000Z",
+      "opened_at": "2026-05-20T09:05:00.000Z",
+      "completed_at": null,
+      "diary_entry": null,
+      "metadata": {
+        "title": "Напоминание о дневнике",
+        "body": "Заполните дневник здоровья пациента Мария Иванова."
+      },
+      "is_read": true
+    }
+  },
+  {
+    "model": "notifications.notificationrecord",
+    "pk": 2,
+    "fields": {
+      "schedule": null,
+      "recipient": 3,
+      "patient": 7,
+      "channel": "in_app",
+      "channel_target": "3",
+      "status": "opened",
+      "reaction_score": null,
+      "sent_at": "2026-05-21T09:00:00.000Z",
+      "opened_at": "2026-05-21T09:12:00.000Z",
+      "completed_at": null,
+      "diary_entry": null,
+      "metadata": {
+        "title": "Напоминание о дневнике",
+        "body": "Заполните дневник здоровья пациента Ольга Сидорова."
+      },
+      "is_read": true
+    }
+  },
+  {
+    "model": "notifications.notificationrecord",
+    "pk": 3,
+    "fields": {
+      "schedule": null,
+      "recipient": 3,
+      "patient": 9,
+      "channel": "in_app",
+      "channel_target": "3",
+      "status": "sent",
+      "reaction_score": null,
+      "sent_at": "2026-05-23T09:00:00.000Z",
+      "opened_at": null,
+      "completed_at": null,
+      "diary_entry": null,
+      "metadata": {
+        "title": "Напоминание о дневнике",
+        "body": "Заполните дневник здоровья пациента Татьяна Смирнова."
+      },
+      "is_read": false
+    }
+  }
+]

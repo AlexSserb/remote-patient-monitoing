@@ -1,0 +1,39 @@
+@startuml
+left to right direction
+actor "Пользователь" as User
+actor "Врач" as Doctor
+actor "Пациент" as Patient
+actor "Опекун" as Caregiver
+
+Caregiver --|> User
+Doctor --|> User
+Patient --|> User
+
+rectangle "Система мониторинга" {
+  usecase "UC-01 Войти с подтверждением\nпо электронной почте" as Login
+  usecase "UC-02 Настроить расписание\nнапоминаний" as Schedule
+  usecase "UC-03 Просмотреть уведомления" as Notifications
+  usecase "Отметить уведомление\nпрочитанным" as Read
+  usecase "UC-04 Внести или изменить\nзапись дневника" as Diary
+  usecase "UC-05 Просмотреть динамику\nпоказателей" as Analytics
+  usecase "UC-06 Просмотреть дневник" as ViewDiary
+  usecase "UC-07 Обменяться сообщениями" as Chat
+  usecase "UC-09 Изменить диагнозы пациента" as Assignment
+  usecase "UC-08 Выбрать пациента\nиз списка" as Patients
+  usecase "Загрузить форму дневника\nдля диагнозов пациента" as Fields
+}
+
+User --- Login
+User -- Schedule
+User -- Notifications
+User -- Analytics
+User -- Chat
+User -- ViewDiary
+Doctor -- Assignment
+Doctor -- Patients
+Caregiver -- Patients
+User -- Diary
+Diary .> Fields : <<include>>
+Assignment ..> Patients : <<include>>
+Read .> Notifications : <<extend>>
+@enduml

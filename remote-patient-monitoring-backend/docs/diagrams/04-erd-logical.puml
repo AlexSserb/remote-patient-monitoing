@@ -1,0 +1,169 @@
+@startuml
+hide circle
+hide empty methods
+left to right direction
+
+entity "Учётная запись\nusers_user" as U {
+  * id : BIGINT [PK]
+  --
+  * email : VARCHAR(254) [UQ]
+  * role : VARCHAR
+  * timezone : VARCHAR
+}
+
+entity "Врач - пациент\nusers_doctorpatient" as DP {
+  * id : BIGINT [PK]
+  --
+  * doctor_id : BIGINT [FK]
+  * patient_id : BIGINT [FK]
+  --
+  UQ(doctor_id, patient_id)
+}
+
+entity "Опекун - пациент\nusers_caregiverpatient" as CP {
+  * id : BIGINT [PK]
+  --
+  * caregiver_id : BIGINT [FK]
+  * patient_id : BIGINT [FK]
+  --
+  UQ(caregiver_id, patient_id)
+}
+
+entity "Запись дневника\ndiagnoses_diaryentry" as D {
+  * id : BIGINT [PK]
+  --
+  * patient_id : BIGINT [FK]
+  author_id : BIGINT [FK]
+  * created_at : TIMESTAMPTZ
+  measured_at : TIMESTAMPTZ
+}
+
+entity "Метрика\ndiagnoses_metric" as M {
+  * id : BIGINT [PK]
+  --
+  * code : VARCHAR(50) [UQ]
+  * unit : VARCHAR(50)
+  * type : VARCHAR
+}
+
+entity "Значение метрики\ndiagnoses_diaryentryvalue" as V {
+  * id : BIGINT [PK]
+  --
+  * entry_id : BIGINT [FK]
+  * metric_id : BIGINT [FK]
+  value_number : DOUBLE PRECISION
+  value_text : TEXT
+  value_boolean : BOOLEAN
+  --
+  UQ(entry_id, metric_id)
+}
+
+entity "Расписание уведомлений\nnotifications_notificationschedule" as S {
+  * id : BIGINT [PK]
+  --
+  * patient_id : BIGINT [FK]
+  * recipient_id : BIGINT [FK]
+  * days_of_week : SMALLINT[]
+  * times : TIME[]
+  * is_enabled : BOOLEAN
+  * strategy : VARCHAR
+  --
+  UQ(recipient_id, patient_id)
+}
+
+entity "Решение об адаптивной отправке\nnotifications_adaptivereminder" as AR {
+  * id : BIGINT [PK]
+  --
+  * schedule_id : BIGINT [FK]
+  * local_date : DATE
+  * hour : SMALLINT
+  * strategy : VARCHAR(20)
+  * dispatched_at : TIMESTAMPTZ
+  * sent : BOOLEAN
+  --
+  UQ(schedule_id, local_date)
+}
+
+S ||--o{ AR
+
+entity "Запись об уведомлении\nnotifications_notificationrecord" as N {
+  * id : BIGINT [PK]
+  --
+  schedule_id : BIGINT [FK]
+  diary_entry_id : BIGINT [FK]
+  * patient_id : BIGINT [FK]
+  * recipient_id : BIGINT [FK]
+  * channel : VARCHAR
+  * status : VARCHAR
+  * sent_at : TIMESTAMPTZ
+  opened_at : TIMESTAMPTZ
+  completed_at : TIMESTAMPTZ
+}
+
+entity "Чат\nchats_chat" as C {
+  * id : BIGINT [PK]
+  --
+  patient_id : BIGINT [FK]
+  * created_at : TIMESTAMPTZ
+}
+
+entity "Сообщение\nchats_message" as G {
+  * id : BIGINT [PK]
+  --
+  * chat_id : BIGINT [FK]
+  * sender_id : BIGINT [FK]
+  * content : TEXT
+  * created_at : TIMESTAMPTZ
+}
+
+entity "Диагноз\ndiagnoses_diagnosis" as DX {
+  * id : BIGINT [PK]
+  --
+  * code : VARCHAR(50) [UQ]
+  * name : VARCHAR(255)
+  * description : TEXT
+}
+
+entity "Диагноз пациента\ndiagnoses_patientdiagnosis" as PDX {
+  * id : BIGINT [PK]
+  --
+  * patient_id : BIGINT [FK]
+  * diagnosis_id : BIGINT [FK]
+  assigned_by_id : BIGINT [FK]
+  * created_at : TIMESTAMPTZ
+  --
+  UQ(patient_id, diagnosis_id)
+}
+
+entity "Метрика диагноза\ndiagnoses_diagnosismetric" as DM {
+  * id : BIGINT [PK]
+  --
+  * diagnosis_id : BIGINT [FK]
+  * metric_id : BIGINT [FK]
+  * is_required : BOOLEAN
+  min_value : DOUBLE PRECISION
+  max_value : DOUBLE PRECISION
+  --
+  UQ(diagnosis_id, metric_id)
+}
+
+U ||--o{ PDX : пациент
+U |o--o{ PDX : врач
+DX ||--o{ PDX
+DX ||--o{ DM
+M ||--o{ DM
+U ||--o{ DP : врач и пациент
+U ||--o{ CP : опекун и пациент
+U ||--o{ D : пациент
+U |o--o{ D : автор
+D ||--o{ V
+M ||--o{ V
+U ||--o{ S : пациент и получатель
+U ||--o{ N : пациент и получатель
+S |o--o{ N
+D |o--o{ N
+U |o--o{ C : пациент
+U }o--o{ C : участники
+C ||--o{ G
+U ||--o{ G : отправитель
+@enduml
