@@ -49,6 +49,9 @@ class LoginSerializer(serializers.Serializer):
         Returns:
             Словарь с временным токеном pre_auth_token.
 
+        Raises:
+            serializers.ValidationError: Учетные данные неверны или учетная запись отключена.
+
         """
         user = authenticate(
             request=self.context.get("request"),
@@ -83,6 +86,9 @@ class VerifyOTPSerializer(serializers.Serializer):
         Returns:
             Словарь с токенами доступа и обновления.
 
+        Raises:
+            serializers.ValidationError: Токен или код недействителен либо пользователь отсутствует.
+
         """
         try:
             user_id = decode_pre_auth_token(attrs["pre_auth_token"])
@@ -115,6 +121,9 @@ class TokenRefreshSerializer(serializers.Serializer):
 
         Returns:
             Словарь с новой парой токенов доступа и обновления.
+
+        Raises:
+            serializers.ValidationError: Токен обновления недействителен или больше не может использоваться.
 
         """
         try:
@@ -157,6 +166,9 @@ class EmailChangeRequestSerializer(serializers.Serializer):
         Returns:
             Строка с результатом операции.
 
+        Raises:
+            serializers.ValidationError: Адрес электронной почты уже занят.
+
         """
         if UserModel.objects.filter(email=value).exists():
             msg = "Пользователь с таким email уже существует."
@@ -194,6 +206,9 @@ class EmailChangeVerifySerializer(serializers.Serializer):
         Returns:
             Атрибуты с подтверждённым новым адресом электронной почты.
 
+        Raises:
+            serializers.ValidationError: Код подтверждения недействителен или новый адрес уже занят.
+
         """
         user_id: int = self.context["user_id"]
         new_email = verify_and_consume_email_change_otp(user_id, attrs["otp"])
@@ -223,6 +238,9 @@ class PasswordResetVerifySerializer(serializers.Serializer):
         Returns:
             Строка с результатом операции.
 
+        Raises:
+            serializers.ValidationError: Новый пароль не прошел проверку валидаторами Django.
+
         """
         try:
             validate_password(value)
@@ -238,6 +256,9 @@ class PasswordResetVerifySerializer(serializers.Serializer):
 
         Returns:
             Проверенные атрибуты для установки нового пароля.
+
+        Raises:
+            serializers.ValidationError: Код подтверждения неверный или истек.
 
         """
         user_id: int = self.context["user_id"]
@@ -260,6 +281,9 @@ class LogoutSerializer(serializers.Serializer):
 
         Returns:
             Проверенные атрибуты запроса выхода.
+
+        Raises:
+            serializers.ValidationError: Токен обновления недействителен.
 
         """
         try:
@@ -324,6 +348,9 @@ class EditPatientSerializer(serializers.Serializer):
         Returns:
             Проверенный список идентификаторов диагнозов.
 
+        Raises:
+            serializers.ValidationError: Один или несколько указанных диагнозов отсутствуют.
+
         """
         existing = set(Diagnosis.objects.filter(pk__in=value).values_list("pk", flat=True))
         missing = set(value) - existing
@@ -340,6 +367,9 @@ class EditPatientSerializer(serializers.Serializer):
 
         Returns:
             Проверенный список идентификаторов врачей.
+
+        Raises:
+            serializers.ValidationError: Один или несколько идентификаторов не соответствуют врачу.
 
         """
         existing = set(UserModel.objects.filter(pk__in=value, role=Role.DOCTOR).values_list("pk", flat=True))

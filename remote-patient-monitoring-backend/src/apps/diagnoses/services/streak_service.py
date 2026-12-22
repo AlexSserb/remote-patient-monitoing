@@ -34,6 +34,11 @@ class StreakService:
         patient_tz = ZoneInfo(patient.timezone)
         entry_date = entry_created_at.astimezone(patient_tz).date()
 
+        # Повторная запись за уже учтенный день не меняет серию и не требует блокировки.
+        existing = PatientStreak.objects.filter(patient=patient, last_entry_date=entry_date).first()
+        if existing is not None:
+            return existing
+
         with transaction.atomic():
             streak, _ = PatientStreak.objects.select_for_update().get_or_create(patient=patient)
 

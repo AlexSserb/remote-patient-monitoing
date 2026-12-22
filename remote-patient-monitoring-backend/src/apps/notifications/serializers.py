@@ -72,6 +72,9 @@ class NotificationScheduleCreateSerializer(serializers.Serializer):
         Returns:
             Проверенный идентификатор пациента.
 
+        Raises:
+            serializers.ValidationError: Пользователь с указанным идентификатором и ролью пациента отсутствует.
+
         """
         from apps.users.models import Role  # noqa: PLC0415
 
