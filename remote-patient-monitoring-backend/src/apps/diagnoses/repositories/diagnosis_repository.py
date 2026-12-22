@@ -255,6 +255,6 @@ class DiagnosisRepository:
                 metric__type=MetricType.NUMBER,
                 value_number__isnull=False,
             )
-            .select_related("metric", "entry")
             .order_by("point_at", "pk")
+            .values("metric_id", "value_number", "point_at")
         )

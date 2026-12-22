@@ -111,18 +111,12 @@ class AnalyticsMetricSerializer(serializers.ModelSerializer):
         fields: ClassVar[list[str]] = ["id", "name", "code", "unit"]
 
 
-class AnalyticsDataPointSerializer(serializers.ModelSerializer):
+class AnalyticsDataPointSerializer(serializers.Serializer):
     """Одна точка данных на графике аналитики — значение метрики в момент замера или создания записи."""
 
-    metric_id = serializers.IntegerField(source="metric.id")
-    value = serializers.FloatField(source="value_number")
     date = serializers.DateTimeField(source="point_at")
-
-    class Meta:
-        """Метаданные сериализатора."""
-
-        model = DiaryEntryValue
-        fields: ClassVar[list[str]] = ["date", "metric_id", "value"]
+    metric_id = serializers.IntegerField()
+    value = serializers.FloatField(source="value_number")
 
 
 class AnalyticsResponseSerializer(serializers.Serializer):
@@ -158,6 +152,9 @@ class AnalyticsQuerySerializer(serializers.Serializer):
 
         Returns:
             Список целочисленных идентификаторов метрик.
+
+        Raises:
+            serializers.ValidationError: Строка содержит элемент, который нельзя преобразовать в целое число.
 
         """
         if not value:

@@ -45,6 +45,7 @@ services:
 
   web:
     build: .
+    scale: 3
     command: daphne -b 0.0.0.0 -p 8000 config.asgi:application
     env_file: .env
     environment:
