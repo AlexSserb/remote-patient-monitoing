@@ -1,12 +1,13 @@
 """Проверки выбора времени и защиты от повторной отправки D-UCB."""
 
-from datetime import UTC, datetime, time
+from datetime import UTC, datetime, time, timedelta
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 import pytest
 
 from apps.notifications.models import AdaptiveReminder, NotificationSchedule
+from apps.notifications.services.adaptive_reminders import get_due_hour
 from apps.notifications.services.notification_dispatch_service import NotificationDispatchService
 from apps.users.models import User
 from core.discounted_ucb import select_hour
@@ -58,8 +59,6 @@ def test_demo_schedule() -> None:
 @pytest.mark.django_db
 def test_ignored_reminder_changes_the_next_hour(user: User) -> None:
     """История из PostgreSQL меняет час, когда отклика на предыдущую отправку нет."""
-    from datetime import timedelta  # noqa: PLC0415
-
     schedule = NotificationSchedule.objects.create(
         recipient=user,
         patient=user,
@@ -87,3 +86,33 @@ def test_heuristic_shifts_after_seven_low_rewards() -> None:
     from core.discounted_ucb import select_heuristic_hour  # noqa: PLC0415
 
     assert select_heuristic_hour(12, [(12, 0.0)] * 7) == 13
+
+
+
+@pytest.mark.django_db
+def test_adaptive_history_includes_day_180_but_excludes_day_181(user: User) -> None:
+    """Граница истории в 180 местных дней включается в расчёт."""
+    now = datetime(2026, 12, 21, 12, tzinfo=ZoneInfo("Europe/Moscow"))
+    schedule = NotificationSchedule.objects.create(
+        recipient=user,
+        patient=user,
+        times=[time(12)],
+        days_of_week=[now.weekday()],
+        strategy="discounted_ucb",
+        is_enabled=True,
+    )
+    for days_ago, hour in [(180, 12), (181, 13)]:
+        dispatched_at = (now - timedelta(days=days_ago)).replace(hour=hour)
+        reminder = AdaptiveReminder.objects.create(
+            schedule=schedule,
+            local_date=dispatched_at.date(),
+            strategy=schedule.strategy,
+            hour=hour,
+            sent=True,
+        )
+        AdaptiveReminder.objects.filter(pk=reminder.pk).update(dispatched_at=dispatched_at)
+
+    with patch("apps.notifications.services.adaptive_reminders.select_hour", return_value=12) as select:
+        assert get_due_hour(schedule, now) == 12
+
+    select.assert_called_once_with(12.0, [(12, 0.0)])

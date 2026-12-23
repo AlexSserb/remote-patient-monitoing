@@ -5,8 +5,14 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, ClassVar
 
 from django.db import transaction
-from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema, extend_schema_view
-from rest_framework import status
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    OpenApiResponse,
+    extend_schema,
+    extend_schema_view,
+    inline_serializer,
+)
+from rest_framework import serializers, status
 from rest_framework.decorators import api_view, permission_classes, renderer_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.renderers import JSONRenderer
@@ -367,24 +373,17 @@ class FHIRJSONRenderer(JSONRenderer):
     request=None,
     parameters=[OpenApiParameter(name="patient_id", type=int)],
     responses={
-        (200, "application/fhir+json"): {
-            "type": "object",
-            "required": [
-                "resourceType",
-                "status",
-                "code",
-                "subject",
-                "valueQuantity",
-            ],
-            "properties": {
-                "resourceType": {"type": "string", "enum": ["Observation"]},
-                "status": {"type": "string", "enum": ["final"]},
-                "code": {"type": "object"},
-                "subject": {"type": "object"},
-                "valueQuantity": {"type": "object"},
-                "effectiveDateTime": {"type": "string", "format": "date-time"},
+        (200, "application/fhir+json"): inline_serializer(
+            name="GlucoseObservation",
+            fields={
+                "resource_type": serializers.ChoiceField(choices=["Observation"]),
+                "status": serializers.ChoiceField(choices=["final"]),
+                "code": serializers.DictField(),
+                "subject": serializers.DictField(),
+                "value_quantity": serializers.DictField(),
+                "effective_date_time": serializers.DateTimeField(required=False),
             },
-        },
+        ),
         400: OpenApiResponse(description="Не указан или некорректен patient_id"),
         401: OpenApiResponse(description="Требуется аутентификация"),
         403: OpenApiResponse(description="Нет доступа к пациенту"),

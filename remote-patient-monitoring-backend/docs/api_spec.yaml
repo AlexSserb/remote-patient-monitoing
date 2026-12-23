@@ -404,31 +404,7 @@ paths:
           content:
             application/fhir+json:
               schema:
-                type: object
-                required:
-                - resourceType
-                - status
-                - code
-                - subject
-                - valueQuantity
-                properties:
-                  resourceType:
-                    type: string
-                    enum:
-                    - Observation
-                  status:
-                    type: string
-                    enum:
-                    - final
-                  code:
-                    type: object
-                  subject:
-                    type: object
-                  valueQuantity:
-                    type: object
-                  effectiveDateTime:
-                    type: string
-                    format: date-time
+                $ref: '#/components/schemas/GlucoseObservation'
           description: ''
         '400':
           description: Не указан или некорректен patient_id
@@ -2141,6 +2117,31 @@ components:
           minLength: 6
       required:
       - otp
+    GlucoseObservation:
+      type: object
+      properties:
+        resourceType:
+          $ref: '#/components/schemas/ResourceTypeEnum'
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        code:
+          type: object
+          additionalProperties: {}
+        subject:
+          type: object
+          additionalProperties: {}
+        valueQuantity:
+          type: object
+          additionalProperties: {}
+        effectiveDateTime:
+          type: string
+          format: date-time
+      required:
+      - code
+      - resourceType
+      - status
+      - subject
+      - valueQuantity
     InAppNotification:
       type: object
       description: In-app уведомление для отображения в ленте колокольчика на фронтенде.
@@ -2662,6 +2663,11 @@ components:
       - id
       - lastName
       - role
+    ResourceTypeEnum:
+      enum:
+      - Observation
+      type: string
+      description: '* `Observation` - Observation'
     RoleEnum:
       enum:
       - doctor
@@ -2672,6 +2678,11 @@ components:
         * `doctor` - Доктор
         * `patient` - Пациент
         * `caregiver` - Опекун
+    StatusEnum:
+      enum:
+      - final
+      type: string
+      description: '* `final` - final'
     StrategyEnum:
       enum:
       - static
