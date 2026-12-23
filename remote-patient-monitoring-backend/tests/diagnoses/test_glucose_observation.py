@@ -24,4 +24,8 @@ def test_glucose_observation(auth_client: APIClient, user: User) -> None:
     assert response["Content-Type"] == "application/fhir+json"
     assert response.data["resourceType"] == "Observation"
     assert response.data["effectiveDateTime"] == measured.isoformat()
-    assert response.data["valueQuantity"]["value"] == pytest.approx(6.2)
+    assert {"system": "http://loinc.org", "code": "15074-8"} in response.data["code"]["coding"]
+    quantity = response.data["valueQuantity"]
+    assert quantity["value"] == pytest.approx(6.2)
+    assert quantity["system"] == "http://unitsofmeasure.org"
+    assert quantity["code"] == "mmol/L"
